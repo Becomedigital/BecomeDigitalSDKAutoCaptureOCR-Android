@@ -1,8 +1,8 @@
 {
-  "agregado": [],
-  "cambiado": [
-    "Se restablece el flujo anterior de inicio de la cámara durante la captura de documentos."
+  "agregado": [
+    "Los errores que finalizan la verificación incluyen un código que la aplicación puede usar para decidir cómo responder. También se informa el código del servicio y el estado HTTP cuando están disponibles."
   ],
+  "cambiado": [],
   "corregido": [],
   "retirado": []
 }

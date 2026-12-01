@@ -1,5 +1,11 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.1 — 2026-12-01
+
+### Novedades
+
+- Los errores que finalizan la verificación incluyen un código que la aplicación puede usar para decidir cómo responder. También se informa el código del servicio y el estado HTTP cuando están disponibles.
+
 ## 3.5.3 — 2026-11-27
 
 ### Cambios
