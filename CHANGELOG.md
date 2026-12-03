@@ -1,5 +1,11 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.5 — 2026-12-03
+
+### Correcciones
+
+- Cuando la pantalla muestra un solo tipo de documento, el botón Continuar permite avanzar con ese tipo. Los campos obligatorios se siguen validando.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades

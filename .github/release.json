@@ -1,14 +1,14 @@
 {
-  "version": "3.5.4-rc.2",
-  "date": "2026-12-02",
+  "version": "3.5.4-rc.5",
+  "date": "2026-12-03",
   "candidate": "",
   "functional_validation": false,
   "inputs": {
-    "becomedigitalsdk.aar": "9becd8852df803f92d4930b628fd72ff8af4b4fcb69a308fc7d09fe119e9e380",
-    "integration_sha256": "5181ab89f3d59fb51ecf13f4e17394b0f4e49610b518e2c9298a43947a3b1c94"
+    "becomedigitalsdk.aar": "45906f01b0957763cc414afc7e6e827037cb842f5ad31c267a589d476921cb9d",
+    "integration_sha256": "ae0a785198c61e0ed30e5faa5b1144a52e808f928ecb365e35ac1b181ad0ec6d"
   },
   "payload_sha256": [
-    "8bcff374ed20fca96909a1257f07aa7c5f2222c33d877687666be46190371b3d"
+    "6422f642844f451015a93adca11f316c0b96b9d857cbe8880c05cf39224f7e93"
   ],
-  "notes_sha256": "420d56763e1705b20ced4484a6ecfd89fce2d35b0e69c6ce13a8ab79c414e998"
+  "notes_sha256": "5487496041f64addd44b96fca1ae314c5514f53a8312432a59838ad938e3966f"
 }
