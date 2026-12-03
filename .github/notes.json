@@ -1,10 +1,10 @@
 {
-  "agregado": [
-    "Los errores que finalizan la verificación incluyen un código que la aplicación puede usar para decidir cómo responder. También se informa el código del servicio y el estado HTTP cuando están disponibles."
+  "agregado": [],
+  "cambiado": [
+    "La revisión del documento presenta los criterios en viñetas y muestra la opción de tomar otra foto antes de enviarla.",
+    "Se actualizan las instrucciones y los estados de carga, revisión y resultado durante la captura del documento y la prueba de vida.",
+    "El indicador de carga usa los colores de la marca y una animación de flechas."
   ],
-  "cambiado": [],
-  "corregido": [
-    "Los colores personalizados de ocho dígitos conservan el tono y la transparencia configurados para el contrato."
-  ],
+  "corregido": [],
   "retirado": []
 }
