@@ -1,10 +1,8 @@
 {
-  "agregado": [
-    "Los errores que finalizan la verificación incluyen un código que la aplicación puede usar para decidir cómo responder. También se informa el código del servicio y el estado HTTP cuando están disponibles."
+  "agregado": [],
+  "cambiado": [
+    "La guía animada previa a la captura pesa menos y mantiene su tamaño y movimiento."
   ],
-  "cambiado": [],
-  "corregido": [
-    "Los colores personalizados de ocho dígitos conservan el tono y la transparencia configurados para el contrato."
-  ],
+  "corregido": [],
   "retirado": []
 }
