@@ -1,5 +1,11 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.11 — 2026-12-08
+
+### Correcciones
+
+- La guía previa a la captura se reproduce con el visor nativo de Android. Si la animación no carga, se muestra una imagen con la indicación para evitar reflejos.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades
