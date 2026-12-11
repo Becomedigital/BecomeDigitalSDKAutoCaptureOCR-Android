@@ -1,5 +1,16 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.3 — 2026-12-02
+
+### Cambios
+
+- La pantalla de inicio muestra los pasos de la verificación y los consejos de preparación según el contrato.
+- Se actualizan las instrucciones de captura y el encabezado del resultado para alinearlos con la vista previa de personalización.
+
+### Correcciones
+
+- El botón conserva el color del contrato con menor opacidad cuando está deshabilitado.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades
