@@ -1,5 +1,13 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.6 — 2026-12-03
+
+### Cambios
+
+- La revisión del documento presenta los criterios en viñetas y muestra la opción de tomar otra foto antes de enviarla.
+- Se actualizan las instrucciones y los estados de carga, revisión y resultado durante la captura del documento y la prueba de vida.
+- El indicador de carga usa los colores de la marca y una animación de flechas.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades
