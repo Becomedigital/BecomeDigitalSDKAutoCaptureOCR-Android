@@ -1,5 +1,11 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.7 — 2026-12-05
+
+### Correcciones
+
+- Cuando se rechaza una solicitud de verificación, la aplicación muestra el motivo disponible para que el usuario pueda comunicarlo a Soporte y reintentar la verificación.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades
