@@ -1,10 +1,12 @@
 {
   "agregado": [
-    "Los errores que finalizan la verificación incluyen un código que la aplicación puede usar para decidir cómo responder. También se informa el código del servicio y el estado HTTP cuando están disponibles."
+    "Cuando falla el envío o la consulta, el mensaje incluye una referencia de soporte. La aplicación puede leerla en error.supportCode cuando recibe una respuesta de error.",
+    "La aplicación puede indicar el país y el tipo de documento al iniciar la verificación. Cada selector se omite cuando hay una sola opción válida y están completos los datos requeridos.",
+    "El pie de pantalla muestra la versión instalada junto a Powered by Become Digital."
   ],
-  "cambiado": [],
-  "corregido": [
-    "Los colores personalizados de ocho dígitos conservan el tono y la transparencia configurados para el contrato."
+  "cambiado": [
+    "Se amplían las opciones para personalizar los textos, los colores y los botones del flujo de verificación."
   ],
+  "corregido": [],
   "retirado": []
 }
