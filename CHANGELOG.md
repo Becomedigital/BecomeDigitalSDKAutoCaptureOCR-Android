@@ -1,5 +1,11 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.10 — 2026-12-07
+
+### Cambios
+
+- La guía animada previa a la captura pesa menos y mantiene su tamaño y movimiento.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades
