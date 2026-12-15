@@ -1,10 +1,9 @@
 {
-  "agregado": [
-    "Los errores que finalizan la verificación incluyen un código que la aplicación puede usar para decidir cómo responder. También se informa el código del servicio y el estado HTTP cuando están disponibles."
+  "agregado": [],
+  "cambiado": [
+    "La pantalla de inicio muestra el recordatorio en la parte superior y mantiene el botón Iniciar al pie.",
+    "Las pantallas de verificación muestran la marca de Become Digital debajo de los controles."
   ],
-  "cambiado": [],
-  "corregido": [
-    "Los colores personalizados de ocho dígitos conservan el tono y la transparencia configurados para el contrato."
-  ],
+  "corregido": [],
   "retirado": []
 }

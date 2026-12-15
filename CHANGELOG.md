@@ -1,5 +1,12 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.4 — 2026-12-03
+
+### Cambios
+
+- La pantalla de inicio muestra el recordatorio en la parte superior y mantiene el botón Iniciar al pie.
+- Las pantallas de verificación muestran la marca de Become Digital debajo de los controles.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades
