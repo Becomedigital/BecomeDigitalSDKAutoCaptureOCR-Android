@@ -1,5 +1,22 @@
 # Cambios de la SDK
 
+## 3.5.4-rc.14 — 2026-12-17
+
+### Novedades
+
+- La aplicación puede indicar el país y el tipo de documento al iniciar la verificación. Se omite cada selector cuando hay una sola opción válida y los datos están completos.
+- Los mensajes de error de envío y consulta incluyen una referencia de soporte disponible en error.supportCode cuando la aplicación recibe el error.
+- El pie de pantalla muestra la versión instalada junto a Powered by Become Digital.
+
+### Cambios
+
+- Se amplían las opciones de personalización de textos, colores y botones.
+- Si falla la validación del holograma, se pide una nueva foto en cada reintento hasta alcanzar el límite configurado.
+
+### Correcciones
+
+- En la reverificación se comprueba la identidad antes de abrir la cámara y se permite repetir la selfie si la comparación falla.
+
 ## 3.5.4-rc.2 — 2026-12-02
 
 ### Novedades
