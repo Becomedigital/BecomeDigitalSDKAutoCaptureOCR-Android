@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepara una aplicación consumidora del POM en un repositorio Maven temporal."""
+"""Prepara una aplicación consumidora de Maven o Ivy en un repositorio temporal."""
 
 import importlib.util
 import json
@@ -19,9 +19,16 @@ def prepare(root=ROOT):
     spec.loader.exec_module(module)
     # Este repositorio es efímero y no se firma ni se envía a un registro externo.
     value = (root / 'VERSION').read_text().strip() if (root / 'VERSION').exists() else '1.2.3'
-    module.stage(value, 'Prueba local de integración', 'https://example.invalid/ci-only', False, None)
+    ivy = os.environ.get("ANDROID_CI_CHANNEL") == "ivy"
+    if ivy:
+        value += "-rc.1"
+    folder = module.stage(value, 'Prueba local de integración', 'https://example.invalid/ci-only', False, None)
     repository = root / 'dist/maven-repository'
-    target = Path(os.environ['RUNNER_TEMP']) / 'become-android-maven-ci'
+    channel = "ivy" if ivy else "maven"
+    if ivy:
+        repository = root / 'dist/ivy'
+        module.stage_ivy(folder, repository / value, value)
+    target = Path(os.environ['RUNNER_TEMP']) / f'become-android-{channel}-ci'
     shutil.copytree(root / config['android_demo'], target, ignore=shutil.ignore_patterns(
         'build', '.gradle', '.kotlin', 'local.properties', 'credentials.properties'))
     build = target / 'app/build.gradle'
@@ -37,11 +44,21 @@ def prepare(root=ROOT):
     anchor = 'repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories {'
     if text.count(anchor) != 1:
         raise ValueError('No se encontró la configuración de repositorios esperada.')
-    settings.write_text(text.replace(anchor, anchor + ' maven { url = uri(' +
-        json.dumps(repository.as_uri()) + '); content { includeGroup(' + json.dumps(module.GROUP) + ') } };'))
+    if ivy:
+        # Probar el fragmento de instalación que recibe la aplicación cliente.
+        guide = (root / "INSTALACION.md").read_text().split("### Candidatas con descarga", 1)[1]
+        block = guide.split("```groovy", 1)[1].split("```", 1)[0]
+        url = f"https://github.com/{config['repository']}/releases/download"
+        if block.count(url) != 1:
+            raise ValueError("La guía no indica la URL de la distribución Ivy.")
+        text = re.sub(r"(?m)^dependencyResolutionManagement .*?$", block.replace(url, repository.as_uri()), text)
+    else:
+        text = text.replace(anchor, anchor + ' maven { url = uri(' +
+            json.dumps(repository.as_uri()) + '); content { includeGroup(' + json.dumps(module.GROUP) + ') } };')
+    settings.write_text(text)
     with Path(os.environ['GITHUB_ENV']).open('a') as environment:
         environment.write('ANDROID_CI_PROJECT=' + str(target) + '\n')
-    print('La aplicación consumirá únicamente la coordenada Maven y sus dependencias transitivas.')
+    print(f'La aplicación consumirá la coordenada mediante {channel} y sus dependencias transitivas.')
 
 
 if __name__ == '__main__':

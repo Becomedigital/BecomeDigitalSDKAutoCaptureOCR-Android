@@ -24,6 +24,8 @@ dependencies {
 
 Gradle descarga BecomeDigital y resuelve automáticamente las dependencias descritas por el POM. Completa la [configuración de desugaring, la licencia de la app y los permisos](INSTALACION.md). Si vienes de un AAR local, sigue la [guía de migración](MIGRACION.md).
 
+Para probar una candidata que incluye descriptor Ivy, consulta [Descarga desde GitHub Releases](INSTALACION.md#candidatas-con-descarga-desde-github-releases).
+
 ## Iniciar una verificación
 
 Registra el callback antes de iniciar y conserva `BecomeCallBackManager` durante la verificación. El siguiente ejemplo se integra en la actividad que inicia el recorrido.

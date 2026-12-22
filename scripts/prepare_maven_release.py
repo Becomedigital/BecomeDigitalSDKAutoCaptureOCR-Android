@@ -165,6 +165,39 @@ def make_pom(version: str, license_name: str, license_url: str) -> bytes:
     return ET.tostring(project, encoding="utf-8", xml_declaration=True) + b"\n"
 
 
+def stage_ivy(folder: Path, target: Path, version: str) -> list[Path]:
+    """Genera los archivos de descarga a partir del mismo AAR y POM de Maven."""
+    stem = f"{ARTIFACT}-{version}"
+    pom = ET.parse(folder / f"{stem}.pom").getroot()
+    def coordinate(node):
+        return tuple(node.findtext(f"{{{POM_NS}}}{key}") for key in ("groupId", "artifactId", "version"))
+    if coordinate(pom) != (GROUP, ARTIFACT, version):
+        raise ValueError("Las coordenadas del POM no corresponden a la versión solicitada.")
+    ivy = ET.Element("ivy-module", version="2.0")
+    ET.SubElement(ivy, "info", organisation=GROUP, module=ARTIFACT, revision=version,
+                  status="milestone" if "-rc." in version else "release")
+    ET.SubElement(ET.SubElement(ivy, "configurations"), "conf", name="default", visibility="public")
+    ET.SubElement(ET.SubElement(ivy, "publications"), "artifact", name=ARTIFACT,
+                  type="aar", ext="aar", conf="default")
+    dependencies = ET.SubElement(ivy, "dependencies")
+    entries = pom.findall(f"{{{POM_NS}}}dependencies/{{{POM_NS}}}dependency")
+    if not entries or tuple(map(coordinate, entries)) != tuple(DEPENDENCIES):
+        raise ValueError("Las dependencias del POM difieren de las aprobadas.")
+    for entry in entries:
+        group, name, rev = coordinate(entry)
+        if entry.findtext(f"{{{POM_NS}}}scope") != "compile":
+            raise ValueError("El alcance de la dependencia no es compatible con la distribución Ivy.")
+        ET.SubElement(dependencies, "dependency", org=group, name=name, rev=rev)
+    ET.indent(ivy, space="  ")
+    target.mkdir(parents=True, exist_ok=True)
+    descriptor = target / f"ivy-{version}.xml"
+    ET.ElementTree(ivy).write(descriptor, encoding="utf-8", xml_declaration=True)
+    files = [target / f"{stem}.{ext}" for ext in ("aar", "pom")]
+    for path in files:
+        shutil.copyfile(folder / path.name, path)
+    return [*files, descriptor]
+
+
 def make_reference_jar(path: Path, kind: str) -> None:
     note = (
         f"{kind} de Become Digital Identity Verification.\n"

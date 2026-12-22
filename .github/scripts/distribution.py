@@ -537,6 +537,10 @@ def assemble(config, value, output):
     (output / 'NOTAS.md').write_text(f"## {value}\n\n" + ('Versión candidata para validar la integración.\n\n' if '-rc.' in value else '') + body, encoding='utf-8')
     if config['platform'] == 'android':
         maven_bundle(config, value, output)
+    write_checksums(output)
+
+
+def write_checksums(output):
     (output / 'SHA256SUMS').write_text(''.join(digest(p.read_bytes()) + '  ' + p.name + '\n' for p in sorted(output.iterdir()) if p.is_file() and p.name != 'SHA256SUMS'))
 
 
@@ -564,6 +568,36 @@ def central_validation_failure(status, deployment):
     return f'Sonatype no validó la publicación {deployment}. Errores de validación: {errors[:6000]}'
 
 
+def sign_files(paths):
+    require(os.environ.get('SIGNING_KEY') and os.environ.get('SIGNING_PASSWORD'), 'Falta la clave de firma o su contraseña.')
+    with tempfile.TemporaryDirectory(prefix='become-signing-') as temporary:
+        os.chmod(temporary, 0o700)
+        # La clave y contraseña se entregan por stdin, nunca como argumentos o archivos versionados.
+        run('gpg', '--homedir', temporary, '--batch', '--import', data=os.environ['SIGNING_KEY'])
+        fingerprint = os.environ.get('SIGNING_FINGERPRINT', '').upper()
+        require(re.fullmatch(r'[A-F0-9]{40,64}', fingerprint), 'Configura SIGNING_FINGERPRINT con la huella pública aprobada.')
+        keys = run('gpg','--homedir',temporary,'--batch','--with-colons','--list-secret-keys')
+        require(any(line.startswith('fpr:') and line.split(':')[9] == fingerprint for line in keys.splitlines()), 'La clave importada no corresponde a la huella aprobada.')
+        for path in sorted(paths):
+            run('gpg', '--homedir', temporary, '--batch', '--yes', '--pinentry-mode', 'loopback', '--passphrase-fd', '0',
+                '--local-user', fingerprint, '--armor', '--detach-sign', '--output', str(path) + '.asc', str(path), data=os.environ['SIGNING_PASSWORD'] + '\n')
+            run('gpg','--homedir',temporary,'--batch','--verify',str(path) + '.asc',str(path))
+
+
+def prepare_ivy(config, value, output):
+    version(value)
+    require(config["platform"] == "android" and "-rc." in value,
+            "La publicación Ivy está habilitada únicamente para candidatas de Android.")
+    module = platform_module(config, ROOT)
+    folders = [path.parent for path in (output / "maven").rglob("*.pom")]
+    require(len(folders) == 1, "Se requiere una única publicación de origen.")
+    paths = module.stage_ivy(folders[0], output, value)
+    require(digest(paths[0].read_bytes()) == digest(module.SDK.read_bytes()),
+            "El AAR de Ivy difiere del aprobado.")
+    sign_files(paths)
+    write_checksums(output)
+
+
 def publish_central(output):
     folders = [p.parent for p in (output / 'maven').rglob('*.pom')]
     require(len(folders) == 1, 'Debe existir una sola publicación Maven en el paquete.')
@@ -583,19 +617,7 @@ def publish_central(output):
             return
         except urllib.error.HTTPError as error:
             require(error.code == 404, f'No se pudo verificar la versión en Central: HTTP {error.code}.')
-    require(os.environ.get('SIGNING_KEY') and os.environ.get('SIGNING_PASSWORD'), 'Falta la clave de firma o su contraseña.')
-    with tempfile.TemporaryDirectory(prefix='become-signing-') as temporary:
-        os.chmod(temporary, 0o700)
-        # La clave y contraseña se entregan por stdin, nunca como argumentos o archivos versionados.
-        run('gpg', '--homedir', temporary, '--batch', '--import', data=os.environ['SIGNING_KEY'])
-        fingerprint = os.environ.get('SIGNING_FINGERPRINT', '').upper()
-        require(re.fullmatch(r'[A-F0-9]{40,64}', fingerprint), 'Configura SIGNING_FINGERPRINT con la huella pública aprobada.')
-        keys = run('gpg','--homedir',temporary,'--batch','--with-colons','--list-secret-keys')
-        require(any(line.startswith('fpr:') and line.split(':')[9] == fingerprint for line in keys.splitlines()), 'La clave importada no corresponde a la huella aprobada.')
-        for path in sorted(folder.iterdir()):
-            run('gpg', '--homedir', temporary, '--batch', '--yes', '--pinentry-mode', 'loopback', '--passphrase-fd', '0',
-                '--local-user', fingerprint, '--armor', '--detach-sign', '--output', str(path) + '.asc', str(path), data=os.environ['SIGNING_PASSWORD'] + '\n')
-            run('gpg','--homedir',temporary,'--batch','--verify',str(path) + '.asc',str(path))
+    sign_files(folder.iterdir())
     for path in list(folder.iterdir()):
         for algorithm in ('md5', 'sha1', 'sha256'):
             path.with_name(path.name + '.' + algorithm).write_text(hashlib.new(algorithm, path.read_bytes()).hexdigest())
@@ -622,7 +644,7 @@ def publish_central(output):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['check','prepare','preflight','assemble','publish-central','publish-github','verify-apk'])
+    parser.add_argument('command', choices=['check','prepare','preflight','assemble','prepare-ivy','publish-central','publish-github','verify-apk'])
     parser.add_argument('--version', default=os.environ.get('RELEASE_VERSION', ''))
     parser.add_argument('--candidate', default=os.environ.get('RELEASE_CANDIDATE', ''))
     parser.add_argument('--functional-verified', action='store_true', default=os.environ.get('FUNCTIONAL_VERIFIED') == 'true')
@@ -647,6 +669,8 @@ def main():
         require(not ref.startswith('refs/tags/') or ref == 'refs/tags/' + args.version, 'El tag no coincide con la versión preparada.')
     elif args.command == 'assemble':
         assemble(config, args.version, args.output)
+    elif args.command == 'prepare-ivy':
+        prepare_ivy(config, args.version, args.output)
     elif args.command == 'publish-central':
         publish_central(args.output)
     elif args.command == 'publish-github':
