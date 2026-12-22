@@ -111,6 +111,16 @@ jobs:
           python3 .github/scripts/distribution.py verify-apk --output "$ANDROID_CI_PROJECT/app/build/outputs/apk/release/app-release-unsigned.apk"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$ANDROID_CI_PROJECT/app/build/outputs/apk/release/app-release-unsigned.apk"
 
+      - name: Probar el descriptor Ivy y la configuración de la guía
+        env:
+          ANDROID_CI_CHANNEL: ivy
+        run: python3 .github/scripts/smoke_android.py
+      - name: Compilar con Ivy y verificar el APK optimizado
+        working-directory: ${{ env.ANDROID_CI_PROJECT }}
+        run: |
+          ./gradlew --no-daemon --project-cache-dir "$RUNNER_TEMP/become-ivy-project" :app:assembleRelease
+          python3 "$GITHUB_WORKSPACE/.github/scripts/distribution.py" verify-apk --output "$PWD/app/build/outputs/apk/release/app-release-unsigned.apk"
+
   resultado:
     name: Distribución validada
     if: always()

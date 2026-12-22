@@ -1,4 +1,4 @@
-# Instalación para Android con Maven Central
+# Instalación para Android
 
 Agrega BecomeDigital como una dependencia de tu aplicación. Gradle consulta el POM publicado en Maven Central y descarga automáticamente las bibliotecas necesarias para la integración; no debes copiarlas ni declararlas una por una.
 
@@ -46,6 +46,37 @@ dependencyResolutionManagement {
 ```
 
 No necesitas configurar un repositorio privado ni credenciales de descarga para este paquete.
+
+### Candidatas con descarga desde GitHub Releases
+
+Usa esta opción únicamente si la [publicación de la candidata](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases) incluye tanto `ivy-<version>.xml` como `identity-verification-<version>.aar`. Gradle descarga ambos archivos sin cuenta ni token de GitHub. La licencia de captura y el JWT de tu aplicación siguen siendo necesarios para iniciar una verificación.
+
+En `settings.gradle`, incorpora el bloque `exclusiveContent` al repositorio de dependencias. Si ya tienes otros repositorios, consérvalos. La regla reserva únicamente la coordenada de BecomeDigital para este canal.
+
+```groovy
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    url = uri("https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/download")
+                    patternLayout {
+                        ivy "[revision]/ivy-[revision].xml"
+                        artifact "[revision]/[artifact]-[revision](-[classifier]).[ext]"
+                    }
+                    metadataSources { ivyDescriptor() }
+                }
+            }
+            filter { includeModule("ai.becomedigital", "identity-verification") }
+        }
+    }
+}
+```
+
+En el módulo de la aplicación usa la misma dependencia del paso 2 y reemplaza `<latest-version>` por la etiqueta exacta de la candidata. Conserva el soporte de desugaring. El descriptor Ivy declara las dependencias transitivas. Evita el sufijo `@aar`, pues omite estos metadatos. Para volver a una versión de Maven Central, retira el bloque `exclusiveContent` y actualiza la versión en la dependencia.
 
 ## 2. Agregar BecomeDigital al módulo de la app
 

@@ -14,6 +14,14 @@ on:
         description: Rama con la versión candidata preparada, con base en main
         required: false
         type: string
+      canal:
+        description: Canal de distribución de Android. Ivy solo admite versiones candidatas.
+        type: choice
+        required: false
+        default: central
+        options:
+          - central
+          - ivy
       operacion:
         description: El envío en DEV avisa a todos los suscriptores habilitados. Verificar el grupo piloto antes de aprobar.
         type: choice
@@ -49,6 +57,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Exigir una candidata de Android para Ivy
+        if: inputs.canal == 'ivy'
+        run: |
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]]
       - name: Fijar el commit que se validará y publicará
         id: target
         run: python3 .github/scripts/release_candidate.py select
@@ -132,8 +144,15 @@ jobs:
           fi
       - name: Empaquetar exactamente los binarios aprobados
         run: python3 .github/scripts/distribution.py assemble
+      - name: Firmar el AAR, el POM y el descriptor Ivy para GitHub Releases
+        if: inputs.canal == 'ivy'
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_FINGERPRINT: ${{ vars.SIGNING_FINGERPRINT }}
+        run: python3 .github/scripts/distribution.py prepare-ivy
       - name: Firmar, validar y publicar en Maven Central
-        if: endsWith(github.event.repository.name, '-Android')
+        if: endsWith(github.event.repository.name, '-Android') && inputs.canal != 'ivy'
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
@@ -144,7 +163,7 @@ jobs:
       - name: Publicar los archivos y las notas revisadas en GitHub
         run: python3 .github/scripts/distribution.py publish-github
       - name: Conservar el identificador de Sonatype para recuperar un reintento
-        if: always() && endsWith(github.event.repository.name, '-Android')
+        if: always() && endsWith(github.event.repository.name, '-Android') && inputs.canal != 'ivy'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: despliegue-central-${{ github.run_id }}-${{ github.run_attempt }}
