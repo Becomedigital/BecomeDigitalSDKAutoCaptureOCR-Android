@@ -1,6 +1,9 @@
 # Migrar la integración de Android a Gradle Ivy
 
-La versión estable 3.5.4 se descarga desde GitHub Releases con Gradle Ivy. Conserva los JWT, el contrato, la licencia de tu app y las personalizaciones.
+> [!IMPORTANT]
+> **Android 3.5.4 se obtiene desde GitHub Releases mediante Gradle Ivy.** Si vienes de Maven Central, debes actualizar tanto la configuración del repositorio como la versión de la dependencia. El grupo y el nombre del módulo se mantienen.
+
+Conserva los JWT, el contrato, la licencia de tu app y las personalizaciones.
 
 ## Si usabas Maven Central
 
