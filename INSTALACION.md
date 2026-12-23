@@ -1,13 +1,13 @@
 # Instalación para Android
 
-Agrega BecomeDigital como una dependencia de tu aplicación. Gradle consulta el POM publicado en Maven Central y descarga automáticamente las bibliotecas necesarias para la integración; no debes copiarlas ni declararlas una por una.
+La [versión estable 3.5.4](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/tag/3.5.4) está disponible en GitHub Releases. Gradle Ivy descarga automáticamente el AAR y usa el descriptor XML para resolver las dependencias transitivas. No necesitas una cuenta de GitHub, un token de descarga ni copiar el AAR.
 
 ## Requisitos
 
 | Requisito | Valor de referencia |
 | --- | --- |
-| Versión de BecomeDigital | Número exacto de la [última versión estable](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/latest) |
-| Coordenada Maven | `ai.becomedigital:identity-verification:<latest-version>` |
+| Versión de BecomeDigital | [3.5.4](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/tag/3.5.4) |
+| Coordenada Gradle | `ai.becomedigital:identity-verification:3.5.4` |
 | Android mínimo | 7.0, API 24 |
 | Arquitecturas admitidas | ARMv7 (`armeabi-v7a`) y ARM64 (`arm64-v8a`) |
 | `compileSdk` / `targetSdk` de referencia | 36 / 36 |
@@ -17,41 +17,15 @@ Agrega BecomeDigital como una dependencia de tu aplicación. Gradle consulta el 
 | Compatibilidad de Java y Kotlin | 11 |
 | Kotlin | 2.2.10 |
 
-En la coordenada Maven y en los ejemplos, reemplaza `<latest-version>` por el número exacto de la publicación estable. Una versión fija mantiene la misma dependencia entre compilaciones.
-
 Selecciona JDK 21 para Gradle en Android Studio al usar esta configuración. La compatibilidad con Java 11 se refiere al código de la aplicación.
 
 ## 1. Configurar los repositorios
 
-En `settings.gradle`, incorpora estos repositorios al bloque de dependencias existente:
+### Descarga desde GitHub Releases
 
-```groovy
-dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-```
+Incorpora `exclusiveContent` en `dependencyResolutionManagement.repositories` de la raíz del proyecto. Conserva los demás repositorios que requiera tu app y evita duplicar el bloque si ya existe. El [filtro exclusivo de Gradle](https://docs.gradle.org/current/userguide/filtering_repository_content.html) reserva únicamente `ai.becomedigital:identity-verification` para Ivy. Las demás bibliotecas se resuelven mediante los repositorios habituales.
 
-La misma configuración en `settings.gradle.kts`:
-
-```kotlin
-dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-```
-
-No necesitas configurar un repositorio privado ni credenciales de descarga para este paquete.
-
-### Candidatas con descarga desde GitHub Releases
-
-Usa esta opción únicamente si la [publicación de la candidata](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases) incluye tanto `ivy-<version>.xml` como `identity-verification-<version>.aar`. Gradle descarga ambos archivos sin cuenta ni token de GitHub. La licencia de captura y el JWT de tu aplicación siguen siendo necesarios para iniciar una verificación.
-
-En `settings.gradle`, incorpora el bloque `exclusiveContent` al repositorio de dependencias. Si ya tienes otros repositorios, consérvalos. La regla reserva únicamente la coordenada de BecomeDigital para este canal.
+En **Groovy** usa `settings.gradle`.
 
 ```groovy
 dependencyResolutionManagement {
@@ -76,11 +50,34 @@ dependencyResolutionManagement {
 }
 ```
 
-En el módulo de la aplicación usa la misma dependencia del paso 2 y reemplaza `<latest-version>` por la etiqueta exacta de la candidata. Conserva el soporte de desugaring. El descriptor Ivy declara las dependencias transitivas. Evita el sufijo `@aar`, pues omite estos metadatos. Para volver a una versión de Maven Central, retira el bloque `exclusiveContent` y actualiza la versión en la dependencia.
+En **Kotlin DSL** usa `settings.gradle.kts`.
 
-Ivy no importa la gestión de versiones del POM. Conserva la plataforma de Compose del paso 2 en ambos canales para que las dependencias usen la misma referencia de versiones.
+```kotlin
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    url = uri("https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/download")
+                    patternLayout {
+                        ivy("[revision]/ivy-[revision].xml")
+                        artifact("[revision]/[artifact]-[revision](-[classifier]).[ext]")
+                    }
+                    metadataSources { ivyDescriptor() }
+                }
+            }
+            filter { includeModule("ai.becomedigital", "identity-verification") }
+        }
+    }
+}
+```
 
-Aplica la [guía de seguridad para integraciones empresariales](SEGURIDAD_IVY.md) para verificar las firmas, los hashes y las versiones de las dependencias.
+La ruta usa la versión exacta. Para 3.5.4, Gradle consulta [ivy-3.5.4.xml](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/download/3.5.4/ivy-3.5.4.xml) y descarga [identity-verification-3.5.4.aar](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/download/3.5.4/identity-verification-3.5.4.aar). Evita el sufijo `@aar` porque omite los metadatos transitivos. Para evaluar una candidata que incluya el descriptor, sustituye el número de versión por la etiqueta completa de esa publicación.
+
+Conserva la plataforma de Compose del paso 2. El descriptor Ivy especifica las bibliotecas y sus versiones, pero la gestión de versiones del POM se configura por separado. Consulta la [verificación de firmas y dependencias](SEGURIDAD_IVY.md) para proteger la descarga antes de compilar.
 
 ## 2. Agregar BecomeDigital al módulo de la app
 
@@ -103,7 +100,7 @@ android {
 
 dependencies {
     implementation platform('androidx.compose:compose-bom:2026.06.00')
-    implementation "ai.becomedigital:identity-verification:<latest-version>"
+    implementation "ai.becomedigital:identity-verification:3.5.4"
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
 }
 ```
@@ -127,14 +124,14 @@ android {
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.06.00"))
-    implementation("ai.becomedigital:identity-verification:<latest-version>")
+    implementation("ai.becomedigital:identity-verification:3.5.4")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```
 
 Incorpora estos bloques a la configuración existente de tu módulo. Conserva su `namespace`, su `applicationId` y los plugins que utiliza tu aplicación. El `applicationId` debe coincidir con el autorizado para tu licencia.
 
-La única dependencia de implementación que debes agregar para BecomeDigital es `ai.becomedigital:identity-verification`. El POM declara sus dependencias transitivas. `coreLibraryDesugaring` es una configuración de compilación de la app necesaria para utilizar las API de Java requeridas en las versiones de Android admitidas; configúrala además de la dependencia de BecomeDigital.
+La biblioteca se integra con una sola coordenada de BecomeDigital. Gradle usa el descriptor Ivy para resolver sus dependencias transitivas. `coreLibraryDesugaring` es una configuración de compilación de la app necesaria para utilizar las API de Java requeridas en las versiones de Android admitidas; configúrala además de la dependencia de BecomeDigital.
 
 Usa la versión exacta indicada, sin rangos ni versiones dinámicas. Conserva las dependencias que tu aplicación utiliza directamente. Antes de alinearlas o actualizarlas, compara las versiones declaradas, las resueltas y el alcance de compatibilidad en la [guía de dependencias compartidas](DEPENDENCIAS.md).
 
@@ -147,7 +144,7 @@ android.builtInKotlin=false
 android.newDsl=false
 ```
 
-Si vienes de la integración por archivo, sigue la [migración a Maven Central](MIGRACION.md) para retirar las referencias locales anteriores.
+Si vienes de la integración por archivo, sigue la [migración a Gradle Ivy](MIGRACION.md) para retirar las referencias locales anteriores.
 
 ## 3. Agregar la licencia de la app
 
@@ -173,6 +170,13 @@ La SDK incluye estas declaraciones. Solicita el permiso de cámara en tiempo de 
 3. Compila las variantes de desarrollo y publicación de tu app. Si utilizas optimización, sigue la [configuración de R8](docs/R8.md).
 4. En un dispositivo físico compatible, revisa permisos, captura documental, validación facial, cancelación y resultados. Usa también la variante de publicación de tu app.
 
+Comprueba la resolución desde la raíz del proyecto. El informe debe mostrar `ai.becomedigital:identity-verification:3.5.4` y la variante de publicación debe compilar.
+
+```sh
+./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency ai.becomedigital:identity-verification
+./gradlew :app:assembleDebug :app:assembleRelease
+```
+
 Consulta la [localización](docs/PERSONALIZACION_TEXTOS.md), el [manejo de errores](docs/ERRORES.md) y el [demo de integración](Demo/AndroidBlinkIDIntegration/README.md) para continuar.
 
 ## Arquitecturas y emuladores
@@ -183,7 +187,9 @@ Esta distribución admite ARMv7 y ARM64. No ofrece soporte de captura documental
 
 | Situación | Qué revisar |
 | --- | --- |
-| Gradle no encuentra el paquete | Comprueba `mavenCentral()`, `google()`, la coordenada completa, la versión exacta publicada y la conexión. |
+| Gradle no encuentra el paquete | Comprueba el bloque Ivy del paso 1, la etiqueta exacta y el acceso HTTPS a GitHub Releases y sus redirecciones. Para 3.5.4 se requiere Ivy aunque ya tengas Maven Central. |
+| Falta una biblioteca transitiva | Conserva `google()`, `mavenCentral()`, la plataforma de Compose y `ivyDescriptor()`. Retira `@aar`. |
+| Falla una firma o un hash | Detén la integración y revisa la [guía de seguridad](SEGURIDAD_IVY.md). |
 | Clases duplicadas | Retira el AAR local y sus referencias anteriores siguiendo la [guía de migración](MIGRACION.md). |
 | Se requiere desugaring | Habilita `coreLibraryDesugaringEnabled` y agrega la configuración indicada para el módulo de la app. |
 | La verificación no acepta la licencia | Comprueba el nombre del archivo y el `applicationId` autorizado. |

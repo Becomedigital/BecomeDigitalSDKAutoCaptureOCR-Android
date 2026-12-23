@@ -4,7 +4,11 @@ Este ejemplo integra BecomeDigital con la firma recomendada con JWT e ilustra c�
 
 ## Usar la distribución publicada
 
-El proyecto de ejemplo usa `ai.becomedigital:identity-verification:3.5.4-rc.2` desde Maven Central. Para usar otra [versión publicada](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases), fija su número exacto en `app/build.gradle`. Maven Central resuelve las dependencias de la SDK. Consulta la [guía de instalación](../../INSTALACION.md).
+Para ejecutar el ejemplo con **3.5.4**, actualiza la configuración de Maven Central incluida en el proyecto.
+
+1. Sustituye el bloque `dependencyResolutionManagement` de `settings.gradle` por el [ejemplo de Gradle Ivy en Groovy](../../INSTALACION.md#descarga-desde-github-releases). Conserva `pluginManagement` y los demás ajustes.
+2. En `app/build.gradle`, reemplaza la dependencia de BecomeDigital por `implementation "ai.becomedigital:identity-verification:3.5.4"`. Conserva la plataforma de Compose y el desugaring.
+3. Para validar las firmas al compilar, sigue la [guía de verificación](../../SEGURIDAD_IVY.md). El llavero público y el script están en `gradle/`.
 
 ## Preparar el demo
 

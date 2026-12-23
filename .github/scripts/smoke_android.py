@@ -85,7 +85,7 @@ tasks.register('compareResolution') {
         raise ValueError('No se encontró la configuración de repositorios esperada.')
     if ivy:
         # Probar el fragmento de instalación que recibe la aplicación cliente.
-        guide = (root / "INSTALACION.md").read_text().split("### Candidatas con descarga", 1)[1]
+        guide = (root / "INSTALACION.md").read_text().split("### Descarga desde GitHub Releases", 1)[1]
         block = guide.split("```groovy", 1)[1].split("```", 1)[0]
         url = f"https://github.com/{config['repository']}/releases/download"
         if block.count(url) != 1:
