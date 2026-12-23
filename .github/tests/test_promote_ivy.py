@@ -91,3 +91,32 @@ class IvyPromotion(unittest.TestCase):
         verify_ivy.check_release(release, self.version, "approved", {"abc"})
         with self.assertRaises(ValueError):
             verify_ivy.check_release({**release, "prerelease": True}, self.version, "approved", {"abc"})
+
+
+class IvyConsumer(unittest.TestCase):
+    def test_stable_smoke_uses_same_maven_package_without_overwrite(self):
+        import json
+        import shutil
+        import smoke_android
+        with TemporaryDirectory() as tmp, patch.dict("os.environ", RUNNER_TEMP=tmp, GITHUB_ENV=tmp + "/paths"):
+            root = Path(tmp)
+            config = dist.load(dist.ROOT / ".github/distribution.json")
+            demo = config["android_demo"]
+            for name in (".github/distribution.json", ".github/consumer.lockfile",
+                         "scripts/prepare_maven_release.py", "INSTALACION.md",
+                         demo + "/settings.gradle", demo + "/app/build.gradle"):
+                (root / name).parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(dist.ROOT / name, root / name)
+            (root / "becomedigitalsdk.aar").write_bytes(b"same AAR")
+            (root / "VERSION").write_text("3.5.4")
+            (root / ".github/release.json").write_text(json.dumps({"version": "3.5.4"}))
+            for channel in ("maven", "ivy"):
+                with patch.dict("os.environ", ANDROID_CI_CHANNEL=channel):
+                    smoke_android.prepare(root)
+            source = next((root / "dist/maven-repository").rglob("*.aar"))
+            promoted = root / "dist/ivy/3.5.4" / source.name
+            self.assertEqual(source.read_bytes(), promoted.read_bytes())
+            self.assertEqual(source.with_suffix(".pom").read_bytes(), promoted.with_suffix(".pom").read_bytes())
+            source.write_bytes(b"changed")
+            with patch.dict("os.environ", ANDROID_CI_CHANNEL="ivy"), self.assertRaisesRegex(ValueError, "AAR temporal"):
+                smoke_android.prepare(root)

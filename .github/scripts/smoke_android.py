@@ -19,14 +19,21 @@ def prepare(root=ROOT):
     spec.loader.exec_module(module)
     # Este repositorio es efímero y no se firma ni se envía a un registro externo.
     value = (root / 'VERSION').read_text().strip() if (root / 'VERSION').exists() else '1.2.3'
+    base = value
     ivy = os.environ.get("ANDROID_CI_CHANNEL") == "ivy"
     if ivy:
         reviewed = json.loads((root / ".github/release.json").read_text())["version"]
         if reviewed.split("-rc.")[0] != value:
             raise ValueError("La versión revisada no coincide con la biblioteca.")
         value = reviewed
-    folder = module.stage(value, 'Prueba local de integración', 'https://example.invalid/ci-only', False, None)
     repository = root / 'dist/maven-repository'
+    # En una final, los dos consumidores deben comparar exactamente el mismo AAR y POM.
+    folder = repository / Path(*module.GROUP.split(".")) / module.ARTIFACT / value
+    if ivy and value == base and folder.is_dir():
+        if (folder / f"{module.ARTIFACT}-{value}.aar").read_bytes() != module.SDK.read_bytes():
+            raise ValueError("El AAR temporal de Maven difiere de la entrega.")
+    else:
+        folder = module.stage(value, 'Prueba local de integración', 'https://example.invalid/ci-only', False, None)
     channel = "ivy" if ivy else "maven"
     if ivy:
         repository = root / 'dist/ivy'
