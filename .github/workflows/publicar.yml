@@ -160,8 +160,14 @@ jobs:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_FINGERPRINT: ${{ vars.SIGNING_FINGERPRINT }}
         run: python3 .github/scripts/distribution.py publish-central
+      - name: Verificar la entrega Ivy con la clave pública aprobada
+        if: inputs.canal == 'ivy'
+        run: python3 .github/scripts/verify_ivy.py
       - name: Publicar los archivos y las notas revisadas en GitHub
         run: python3 .github/scripts/distribution.py publish-github
+      - name: Comprobar inmutabilidad, tag, descarga anónima, firmas y hashes
+        if: inputs.canal == 'ivy'
+        run: python3 .github/scripts/verify_ivy.py --online
       - name: Conservar el identificador de Sonatype para recuperar un reintento
         if: always() && endsWith(github.event.repository.name, '-Android') && inputs.canal != 'ivy'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

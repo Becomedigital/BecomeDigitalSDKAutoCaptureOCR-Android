@@ -78,6 +78,10 @@ dependencyResolutionManagement {
 
 En el módulo de la aplicación usa la misma dependencia del paso 2 y reemplaza `<latest-version>` por la etiqueta exacta de la candidata. Conserva el soporte de desugaring. El descriptor Ivy declara las dependencias transitivas. Evita el sufijo `@aar`, pues omite estos metadatos. Para volver a una versión de Maven Central, retira el bloque `exclusiveContent` y actualiza la versión en la dependencia.
 
+Ivy no importa la gestión de versiones del POM. Conserva la plataforma de Compose del paso 2 en ambos canales para que las dependencias usen la misma referencia de versiones.
+
+Aplica la [guía de seguridad para integraciones empresariales](SEGURIDAD_IVY.md) para verificar las firmas, los hashes y las versiones de las dependencias.
+
 ## 2. Agregar BecomeDigital al módulo de la app
 
 En `app/build.gradle` con Groovy:
@@ -98,6 +102,7 @@ android {
 }
 
 dependencies {
+    implementation platform('androidx.compose:compose-bom:2026.06.00')
     implementation "ai.becomedigital:identity-verification:<latest-version>"
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
 }
@@ -121,6 +126,7 @@ android {
 }
 
 dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.06.00"))
     implementation("ai.becomedigital:identity-verification:<latest-version>")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

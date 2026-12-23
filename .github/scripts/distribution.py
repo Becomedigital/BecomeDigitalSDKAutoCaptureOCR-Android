@@ -541,7 +541,7 @@ def assemble(config, value, output):
 
 
 def write_checksums(output):
-    (output / 'SHA256SUMS').write_text(''.join(digest(p.read_bytes()) + '  ' + p.name + '\n' for p in sorted(output.iterdir()) if p.is_file() and p.name != 'SHA256SUMS'))
+    (output / 'SHA256SUMS').write_text(''.join(digest(p.read_bytes()) + '  ' + p.name + '\n' for p in sorted(output.iterdir()) if p.is_file() and p.name not in ('SHA256SUMS', 'SHA256SUMS.asc')))
 
 
 def central_request(path, data=None, content_type=None):
@@ -596,6 +596,7 @@ def prepare_ivy(config, value, output):
             "El AAR de Ivy difiere del aprobado.")
     sign_files(paths)
     write_checksums(output)
+    sign_files([output / 'SHA256SUMS'])
 
 
 def publish_central(output):

@@ -38,7 +38,36 @@ def prepare(root=ROOT):
 }''' % (module.GROUP, module.ARTIFACT, value), build.read_text())
     if count != 1:
         raise ValueError('Se requiere un único bloque de dependencias de la aplicación.')
-    build.write_text(text)
+    bom = f"implementation platform('androidx.compose:compose-bom:{module.COMPOSE_BOM}')"
+    if bom not in (root / 'INSTALACION.md').read_text():
+        raise ValueError("Falta la plataforma de Compose en las instrucciones de Ivy.")
+    text = text.replace("dependencies {", "dependencies {\n    " + bom, 1)
+    # Fijar la candidata local sin modificar el bloqueo de las dependencias externas.
+    lock = (root / ".github/consumer.lockfile").read_text()
+    lock = re.sub(r"(?m)^ai\.becomedigital:identity-verification:[^=]+=",
+                  f"{module.GROUP}:{module.ARTIFACT}:{value}=", lock)
+    (target / "app/gradle.lockfile").write_text(lock)
+    build.write_text(text + """
+dependencyLocking { lockMode = LockMode.STRICT }
+configurations.configureEach {
+    if (name in ['releaseCompileClasspath', 'releaseRuntimeClasspath']) {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+tasks.register('compareResolution') {
+    doLast {
+        def rows = [:].withDefault { new TreeSet() }
+        ['releaseCompileClasspath', 'releaseRuntimeClasspath'].each { key ->
+            configurations.getByName(key).incoming.resolutionResult.allComponents.each { component ->
+                if (component.id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                    rows[component.id.displayName].add(key)
+                }
+            }
+        }
+        file('resolved.txt').text = rows.collect { id, names -> id + '=' + names.join(',') }.sort().join('\\n')
+    }
+}
+""")
     settings = target / 'settings.gradle'
     text = settings.read_text()
     anchor = 'repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories {'

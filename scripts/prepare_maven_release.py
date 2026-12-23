@@ -22,6 +22,7 @@ CHECKSUMS = ROOT / "CHECKSUMS.sha256"
 SDK = ROOT / "becomedigitalsdk.aar"
 GROUP = "ai.becomedigital"
 ARTIFACT = "identity-verification"
+COMPOSE_BOM = "2026.06.00"
 POM_NS = "http://maven.apache.org/POM/4.0.0"
 ET.register_namespace("", POM_NS)
 
@@ -151,7 +152,7 @@ def make_pom(version: str, license_name: str, license_url: str) -> bytes:
     bom = add(managed, "dependency")
     add(bom, "groupId", "androidx.compose")
     add(bom, "artifactId", "compose-bom")
-    add(bom, "version", "2026.06.00")
+    add(bom, "version", COMPOSE_BOM)
     add(bom, "type", "pom")
     add(bom, "scope", "import")
     dependencies = add(project, "dependencies")
@@ -173,6 +174,11 @@ def stage_ivy(folder: Path, target: Path, version: str) -> list[Path]:
         return tuple(node.findtext(f"{{{POM_NS}}}{key}") for key in ("groupId", "artifactId", "version"))
     if coordinate(pom) != (GROUP, ARTIFACT, version):
         raise ValueError("Las coordenadas del POM no corresponden a la versión solicitada.")
+    managed = pom.findall(f"{{{POM_NS}}}dependencyManagement/{{{POM_NS}}}dependencies/{{{POM_NS}}}dependency")
+    if (len(managed) != 1 or coordinate(managed[0]) != ("androidx.compose", "compose-bom", COMPOSE_BOM)
+            or managed[0].findtext(f"{{{POM_NS}}}scope") != "import"
+            or managed[0].findtext(f"{{{POM_NS}}}type") != "pom"):
+        raise ValueError("La plataforma de Compose difiere de la aprobada.")
     ivy = ET.Element("ivy-module", version="2.0")
     ET.SubElement(ivy, "info", organisation=GROUP, module=ARTIFACT, revision=version,
                   status="milestone" if "-rc." in version else "release")
