@@ -15,7 +15,7 @@ on:
         required: false
         type: string
       canal:
-        description: Canal de distribución de Android. Ivy solo admite versiones candidatas.
+        description: Canal de distribución de Android para candidatas y versiones finales.
         type: choice
         required: false
         default: central
@@ -57,10 +57,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Exigir una candidata de Android para Ivy
+      - name: Validar la versión y el origen de la entrega por Ivy
         if: inputs.canal == 'ivy'
         run: |
-          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]]
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]]
+          if [[ "$RELEASE_VERSION" != *-rc.* ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && -z "$CANDIDATE_BRANCH" ]]
+          fi
       - name: Fijar el commit que se validará y publicará
         id: target
         run: python3 .github/scripts/release_candidate.py select
@@ -144,13 +147,21 @@ jobs:
           fi
       - name: Empaquetar exactamente los binarios aprobados
         run: python3 .github/scripts/distribution.py assemble
-      - name: Firmar el AAR, el POM y el descriptor Ivy para GitHub Releases
+      - name: Recuperar y verificar la firma de la candidata aprobada
+        if: inputs.canal == 'ivy' && !contains(env.RELEASE_VERSION, '-rc.')
+        run: python3 .github/scripts/promote_ivy.py stage
+      - name: Firmar los archivos de distribución de Ivy
         if: inputs.canal == 'ivy'
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_FINGERPRINT: ${{ vars.SIGNING_FINGERPRINT }}
-        run: python3 .github/scripts/distribution.py prepare-ivy
+        run: |
+          if [[ "$RELEASE_VERSION" == *-rc.* ]]; then
+            python3 .github/scripts/distribution.py prepare-ivy
+          else
+            python3 .github/scripts/promote_ivy.py sign
+          fi
       - name: Firmar, validar y publicar en Maven Central
         if: endsWith(github.event.repository.name, '-Android') && inputs.canal != 'ivy'
         env:
