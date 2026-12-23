@@ -1,0 +1,55 @@
+// Las firmas y el POM se verifican sin incorporarlos al APK.
+def sdkVersion = providers.gradleProperty('demoSdkVersion').get()
+if (!(sdkVersion ==~ /[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*/)) {
+    throw new GradleException('Se requiere una versión candidata exacta.')
+}
+def signedFiles = configurations.create('becomeSignedFiles') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+def filesToCheck = ['identity-verification': ['aar', 'pom'], 'ivy': ['xml']]
+dependencies.add(signedFiles.name, "ai.becomedigital:identity-verification:${sdkVersion}") {
+    filesToCheck.each { base, extensions ->
+        extensions.each { ext ->
+            [ext, ext + '.asc'].each { suffix ->
+                artifact {
+                    name = base
+                    type = suffix
+                    extension = suffix
+                }
+            }
+        }
+    }
+}
+def keyring = rootProject.file('gradle/become-release.gpg')
+def verifier = providers.gradleProperty('gpgvExecutable').getOrElse(
+    ['/opt/homebrew/bin/gpgv', '/usr/local/bin/gpgv'].find { new File(it).canExecute() } ?: 'gpgv')
+def verifyIvy = tasks.register('verifyBecomeIvy') {
+    inputs.files(signedFiles)
+    inputs.file(keyring)
+    doLast {
+        def assets = signedFiles.files.collectEntries { [(it.name): it] }
+        def keyHash = java.security.MessageDigest.getInstance('SHA-256').digest(keyring.bytes).encodeHex().toString()
+        if (keyHash != '5f94e486d8aee1bb2a492ab5d527744c6145712b80a0772395251941da8f1fb1') {
+            throw new GradleException('La clave de verificación de Become cambió.')
+        }
+        filesToCheck.each { base, extensions ->
+            extensions.each { ext ->
+                def name = "${base}-${sdkVersion}.${ext}".toString()
+                def file = assets[name]
+                def signature = assets[name + '.asc']
+                if (!file || !signature) throw new GradleException("Falta un archivo firmado: ${name}")
+                def proc = new ProcessBuilder(verifier, '--keyring', keyring.absolutePath,
+                    '--status-fd', '1', signature.absolutePath, file.absolutePath)
+                    .redirectErrorStream(true).start()
+                def status = proc.inputStream.getText('UTF-8')
+                if (proc.waitFor() != 0 || !status.readLines().any {
+                    it.startsWith('[GNUPG:] VALIDSIG 17DAC92C9A0749A31848020319F71524B284C07B ')
+                }) throw new GradleException("Firma de Become inválida: ${name}")
+                logger.lifecycle("PGP OK: ${name}")
+            }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn verifyIvy }

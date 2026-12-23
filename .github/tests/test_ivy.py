@@ -60,3 +60,8 @@ class IvyTests(unittest.TestCase):
         self.aar.write_bytes(b"other")
         with self.assertRaisesRegex(d.Invalid, "AAR"):
             d.prepare_ivy(self.config, self.version, self.out)
+
+    def test_rejects_changed_bom(self):
+        self.pom.write_text(self.pom.read_text().replace(self.module.COMPOSE_BOM, "1.0"))
+        with self.assertRaisesRegex(ValueError, "Compose"):
+            d.prepare_ivy(self.config, self.version, self.out)
