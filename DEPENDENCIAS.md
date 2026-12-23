@@ -1,6 +1,6 @@
 # Dependencias compartidas y compatibilidad en Android
 
-Gradle descarga automáticamente las dependencias de BecomeDigital desde el POM de la versión que fijaste. Usa este inventario de referencia para comparar las bibliotecas generales con las que ya utiliza tu aplicación.
+Gradle descarga automáticamente las dependencias de BecomeDigital a partir del descriptor Ivy de la versión que fijaste. Usa este inventario de referencia para comparar las bibliotecas generales con las que ya utiliza tu aplicación.
 
 ## Versión declarada y versión que utiliza la app
 
@@ -8,12 +8,16 @@ Una misma biblioteca puede llegar al proyecto por BecomeDigital, por una depende
 
 Por eso, escribir una versión en el POM no fija por sí solo toda la combinación de bibliotecas de la app. Revisa siempre la versión seleccionada para la variante que vas a distribuir.
 
-## Bibliotecas generales declaradas en el POM
+## Bibliotecas generales declaradas en Ivy y el POM
 
-Los valores de la tabla corresponden al [POM de referencia de `3.5.1`](https://repo.maven.apache.org/maven2/ai/becomedigital/identity-verification/3.5.1/identity-verification-3.5.1.pom). Consulta en [Maven Central](https://central.sonatype.com/artifact/ai.becomedigital/identity-verification) el POM de la versión exacta que integraste.
+Las versiones de la tabla corresponden al [descriptor Ivy](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/download/3.5.4/ivy-3.5.4.xml) y al [POM de Android 3.5.4](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/download/3.5.4/identity-verification-3.5.4.pom). Gradle Ivy utiliza el XML para resolver el AAR y las dependencias. El POM está disponible para consultar las mismas coordenadas y comprobar su firma.
 
 | Coordenada | Versión solicitada por el POM |
 | --- | --- |
+| `com.microblink:blinkid-core` | `8002.0.0` |
+| `com.microblink:blinkid-ux` | `8002.0.0` |
+| `com.amplifyframework.ui:liveness` | `1.10.0` |
+| `com.amplifyframework:aws-auth-cognito` | `2.33.0` |
 | `androidx.appcompat:appcompat` | `1.6.1` |
 | `androidx.constraintlayout:constraintlayout` | `2.1.4` |
 | `androidx.core:core-ktx` | `1.15.0` |
@@ -46,7 +50,7 @@ Las dependencias anteriores pueden incorporar otros módulos transitivos, como K
 
 | Configuración | Valor de referencia | Qué significa para la app |
 | --- | --- | --- |
-| `androidx.compose:compose-bom` | `2026.06.00` | Está importada en `dependencyManagement` del POM. Es una referencia de versiones, no una biblioteca ejecutable ni una garantía de que la app resuelva exactamente ese conjunto. |
+| `androidx.compose:compose-bom` | `2026.06.00` | Declárala en el módulo de la aplicación. Ivy no importa `dependencyManagement` del POM. Es una referencia de versiones, no una biblioteca ejecutable ni una garantía de que la app resuelva exactamente ese conjunto. |
 | `com.android.tools:desugar_jdk_libs` | `2.1.5` | Se configura en `coreLibraryDesugaring` del módulo consumidor, junto con su habilitación en `compileOptions`; no se agrega como una dependencia `implementation` del POM. |
 
 El POM declara explícitamente las versiones de los módulos Compose de la tabla anterior. Si tu app ya usa una BOM de Compose, compara el conjunto que realmente resuelve Gradle. Una BOM coordina versiones: no agrega por sí sola todos los módulos ni certifica cualquier combinación con otras dependencias. Material 3 y Compose UI pueden usar numeraciones distintas.
@@ -55,9 +59,9 @@ Conserva la configuración de desugaring de la [guía de instalación](INSTALACI
 
 ## Referencia observada en una app consumidora
 
-Estos ejemplos provienen de los metadatos de las bibliotecas incluidas en el APK de referencia compilado consumiendo la versión publicada. Muestran que una resolución puede elevar las versiones solicitadas:
+La resolución de la variante de publicación de una app que consume 3.5.4 ilustra cómo las dependencias transitivas pueden elevar la versión seleccionada.
 
-| Biblioteca o familia | Solicitada por el POM | Incluida en el APK de referencia |
+| Biblioteca o familia | Solicitada por el POM | Resuelta en la app de referencia |
 | --- | --- | --- |
 | CameraX: los cuatro módulos declarados | `1.5.3` | `1.6.1` |
 | AppCompat | `1.6.1` | `1.7.1` |

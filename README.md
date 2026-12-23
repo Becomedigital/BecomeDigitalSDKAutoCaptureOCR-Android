@@ -6,25 +6,27 @@ Integra la verificación de identidad en tu aplicación: onboarding, autenticaci
 
 - Usa Android 7.0 (API 24) o posterior; `compileSdk` 36.
 - Obtén un JWT vigente desde el backend de tu integración y solicita el identificador del contrato y la licencia para tu app.
-- Sigue la [guía de instalación](INSTALACION.md) para agregar BecomeDigital mediante Maven Central, con una versión exacta, y configurar los permisos de tu app.
+- Sigue la [guía de instalación](INSTALACION.md) para agregar BecomeDigital mediante Gradle Ivy desde GitHub Releases y configurar los permisos de tu app.
 - Realiza las pruebas de cámara, documento y validación facial en un dispositivo físico.
 
 Esta entrega corresponde a producción. La configuración de compilación de tu app no cambia ese ambiente. Si necesitas otra entrega, solicítala a BecomeDigital con una licencia válida para el identificador de esa aplicación.
 
-## Instalación con versión exacta
+## Instalar Android 3.5.4
 
-Consulta la [última versión estable](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/latest) y reemplaza `<latest-version>` por el número exacto de esa publicación. Con `google()` y `mavenCentral()` configurados, agrega la dependencia al módulo de tu app:
+1. Configura el [repositorio Ivy de GitHub Releases](INSTALACION.md#descarga-desde-github-releases) en `settings.gradle` o `settings.gradle.kts`. La descarga es pública y no requiere token.
+2. Agrega los siguientes elementos al bloque de dependencias de tu aplicación y [habilita el desugaring](INSTALACION.md#2-agregar-becomedigital-al-módulo-de-la-app).
 
 ```groovy
 dependencies {
-    implementation "ai.becomedigital:identity-verification:<latest-version>"
+    implementation platform('androidx.compose:compose-bom:2026.06.00')
+    implementation "ai.becomedigital:identity-verification:3.5.4"
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
 }
 ```
 
-Gradle descarga BecomeDigital y resuelve automáticamente las dependencias descritas por el POM. Completa la [configuración de desugaring, la licencia de la app y los permisos](INSTALACION.md). Si vienes de un AAR local, sigue la [guía de migración](MIGRACION.md).
+Gradle descarga la [versión 3.5.4](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/tag/3.5.4) y resuelve sus dependencias. Mantén `google()` y `mavenCentral()` para las demás bibliotecas. Para esta versión necesitas también el repositorio Ivy. El acceso al servicio requiere la licencia de tu aplicación y un JWT vigente.
 
-Para probar una candidata que incluye descriptor Ivy, consulta [Descarga desde GitHub Releases](INSTALACION.md#candidatas-con-descarga-desde-github-releases).
+Si ya integraste una versión anterior, sigue la [guía de migración](MIGRACION.md). Consulta [cómo verificar firmas y hashes](SEGURIDAD_IVY.md) antes de distribuir tu aplicación.
 
 ## Iniciar una verificación
 
@@ -153,7 +155,7 @@ La respuesta dispone de `toJson()` si necesitas representarla como texto. Los er
 ## Guías de integración
 
 - [Demo de integración para Android](Demo/AndroidBlinkIDIntegration/README.md)
-- [Instalación con Maven Central, licencia y permisos](INSTALACION.md)
+- [Instalación con Gradle Ivy, licencia y permisos](INSTALACION.md)
 - [Migración desde la integración por archivo](MIGRACION.md)
 - [Dependencias compartidas y compatibilidad de versiones](DEPENDENCIAS.md)
 - [Inicialización con JWT y firma deprecada](AUTENTICACION.md)
