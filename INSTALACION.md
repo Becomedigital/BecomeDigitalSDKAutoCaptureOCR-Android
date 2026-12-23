@@ -1,6 +1,13 @@
 # Instalación para Android
 
-La [versión estable 3.5.4](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/tag/3.5.4) está disponible en GitHub Releases. Gradle Ivy descarga automáticamente el AAR y usa el descriptor XML para resolver las dependencias transitivas. No necesitas una cuenta de GitHub, un token de descarga ni copiar el AAR.
+> [!IMPORTANT]
+> **Cambio de distribución en Android 3.5.4 · GitHub Releases y Gradle Ivy**
+>
+> La [versión 3.5.4](https://github.com/Becomedigital/BecomeDigitalSDKAutoCaptureOCR-Android/releases/tag/3.5.4) se distribuye exclusivamente por GitHub Releases. Si tu proyecto solo consulta Maven Central para esta biblioteca, [agrega el repositorio Ivy](#descarga-desde-github-releases) antes de actualizar la dependencia. Conserva los demás repositorios para las otras bibliotecas.
+>
+> Si ya configuraste Ivy para una candidata, [actualiza la versión y las verificaciones de integridad](MIGRACION.md#si-ya-usabas-una-candidata-con-ivy).
+
+Gradle descarga automáticamente el AAR y usa el descriptor XML para resolver las dependencias transitivas. No necesitas una cuenta de GitHub, un token de descarga ni copiar el AAR.
 
 ## Requisitos
 

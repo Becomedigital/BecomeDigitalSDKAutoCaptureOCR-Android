@@ -1,5 +1,10 @@
 # BecomeDigital AutoCapture OCR para Android
 
+> [!IMPORTANT]
+> **Cambió la forma de instalar la versión 3.5.4 de Android.** Publicamos esta versión en **GitHub Releases** y Gradle la descarga mediante **Ivy**, sin cuenta ni token de GitHub.
+>
+> Si usas Maven Central, cambiar solo la versión en la dependencia dejará la compilación sin resolver. [Configura el repositorio Ivy](INSTALACION.md#descarga-desde-github-releases) en `settings.gradle` o `settings.gradle.kts` y conserva `mavenCentral()` y `google()` para las demás bibliotecas. Si ya usas Ivy o un AAR local, sigue la [guía de migración](MIGRACION.md).
+
 Integra la verificación de identidad en tu aplicación: onboarding, autenticación, captura automática de documentos con reconocimiento OCR y alternativa manual, y validación facial.
 
 ## Antes de comenzar
