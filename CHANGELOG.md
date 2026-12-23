@@ -1,5 +1,24 @@
 # Cambios de la SDK
 
+## 3.5.4 — 2026-12-23
+
+### Novedades
+
+- La aplicación puede descargar la biblioteca desde GitHub Releases con Gradle Ivy y verificar la integridad y las firmas de los archivos.
+- Se puede personalizar el indicador de progreso, el tamaño de los textos, los colores, los botones, el logo y las ilustraciones. Las guías de captura admiten instrucciones de audio.
+- Los errores de envío y consulta incluyen una referencia de soporte cuando está disponible. El pie de pantalla muestra la versión instalada.
+
+### Cambios
+
+- La verificación respeta el orden configurado para el país y el tipo de documento. Cada selector se puede omitir cuando hay una sola opción válida y los datos están completos.
+- La política de tratamiento de datos conserva el formato de los títulos, las listas y los enlaces. La bienvenida muestra las etapas configuradas.
+- Al completar el registro se envía la información automáticamente y se conserva la consulta de resultados cuando está activada.
+
+### Correcciones
+
+- Al repetir una captura se descarta el aviso anterior. Los reintentos de holograma solicitan una foto nueva hasta alcanzar el límite configurado.
+- La validación de la selfie distingue un rechazo de una interrupción del servicio. Se evita duplicar el envío al regresar a la pantalla de procesamiento.
+
 ## 3.5.4-rc.17 — 2026-12-23
 
 ### Novedades

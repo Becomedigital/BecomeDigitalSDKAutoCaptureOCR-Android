@@ -21,7 +21,10 @@ def prepare(root=ROOT):
     value = (root / 'VERSION').read_text().strip() if (root / 'VERSION').exists() else '1.2.3'
     ivy = os.environ.get("ANDROID_CI_CHANNEL") == "ivy"
     if ivy:
-        value += "-rc.1"
+        reviewed = json.loads((root / ".github/release.json").read_text())["version"]
+        if reviewed.split("-rc.")[0] != value:
+            raise ValueError("La versión revisada no coincide con la biblioteca.")
+        value = reviewed
     folder = module.stage(value, 'Prueba local de integración', 'https://example.invalid/ci-only', False, None)
     repository = root / 'dist/maven-repository'
     channel = "ivy" if ivy else "maven"
@@ -42,7 +45,7 @@ def prepare(root=ROOT):
     if bom not in (root / 'INSTALACION.md').read_text():
         raise ValueError("Falta la plataforma de Compose en las instrucciones de Ivy.")
     text = text.replace("dependencies {", "dependencies {\n    " + bom, 1)
-    # Fijar la candidata local sin modificar el bloqueo de las dependencias externas.
+    # Fijar la versión local sin modificar el bloqueo de las dependencias externas.
     lock = (root / ".github/consumer.lockfile").read_text()
     lock = re.sub(r"(?m)^ai\.becomedigital:identity-verification:[^=]+=",
                   f"{module.GROUP}:{module.ARTIFACT}:{value}=", lock)

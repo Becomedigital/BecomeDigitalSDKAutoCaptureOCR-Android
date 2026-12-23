@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 import time
@@ -63,8 +62,8 @@ def verify_files(folder, version, approved):
 def check_release(release, version, commit, names):
     check(release["tag_name"] == version and release["target_commitish"] == commit,
           "La versión o el commit publicado son incorrectos.")
-    check(release.get("immutable") is True and release["prerelease"] and not release["draft"],
-          "La candidata debe estar publicada y ser inmutable.")
+    check(release.get("immutable") is True and release.get("prerelease") is ("-rc." in version)
+          and release.get("draft") is False, "Canal incorrecto, borrador o publicación mutable.")
     check({asset["name"] for asset in release["assets"]} == names, "Archivos remotos inesperados.")
 
 
@@ -74,6 +73,8 @@ def verify_online(repo, version, folder, approved, names):
         return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/{path}"]))
     release = api(f"releases/tags/{version}")
     check_release(release, version, commit, names)
+    if "-rc." not in version:
+        check(api("releases/latest")["id"] == release["id"], "La versión final no figura como la última estable.")
     ref = api(f"git/ref/tags/{version}")["object"]
     if ref["type"] == "tag":
         ref = api("git/tags/" + ref["sha"])["object"]
@@ -95,7 +96,8 @@ def main():
     parser.add_argument("--online", action="store_true")
     args = parser.parse_args()
     version = os.environ["RELEASE_VERSION"]
-    check(re.fullmatch(r"\d+\.\d+\.\d+-rc\.[1-9]\d*", version), "Se requiere una candidata.")
+    from distribution import version as validate_version
+    validate_version(version)
     repo = json.loads((ROOT / ".github/distribution.json").read_text())["repository"]
     folder = Path(os.environ["RUNNER_TEMP"]) / "become-release"
     approved = json.loads((ROOT / ".github/release.json").read_text())
